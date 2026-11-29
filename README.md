@@ -3,11 +3,13 @@
 # 🧠 Memento
 
 **A full-stack RAG knowledge-space and conversational assistant.**
-Organize documents into isolated knowledge spaces and chat with them, with answers backed by source citations.
+Organize documents into isolated knowledge spaces, then chat with them and get answers backed by source citations.
 
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
+![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
+![Maven](https://img.shields.io/badge/Apache_Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
@@ -15,6 +17,16 @@ Organize documents into isolated knowledge spaces and chat with them, with answe
 ![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
 
 </div>
+
+---
+
+## Highlights
+
+- 🔐 **JWT authentication** with per-user data ownership
+- 🗂️ **Knowledge spaces** that isolate documents and chats
+- ⚡ **Asynchronous ingestion**, so uploads never block the UI
+- 💬 **RAG chat** with **citation cards** for every answer
+- 🐳 **Docker-ready**, with Dockerfiles for both apps and a Compose file
 
 ---
 
@@ -26,59 +38,64 @@ Organize documents into isolated knowledge spaces and chat with them, with answe
 4. [Tech Stack](#4-tech-stack)
 5. [System Architecture](#5-system-architecture)
 6. [Project Structure](#6-project-structure)
-7. [Frontend](#7-frontend)
-8. [Backend](#8-backend)
+7. [Backend](#7-backend)
+8. [Frontend](#8-frontend)
 9. [Data Model](#9-data-model)
 10. [API Overview](#10-api-overview)
-11. [Authentication & Authorization](#11-authentication--authorization)
+11. [Authentication & Security](#11-authentication--security)
 12. [Application Workflow](#12-application-workflow)
 13. [Getting Started](#13-getting-started)
-14. [Environment Variables](#14-environment-variables)
-15. [Running the Application](#15-running-the-application)
+14. [Configuration](#14-configuration)
+15. [Running the Project](#15-running-the-project)
 16. [Testing](#16-testing)
-17. [Screenshots](#17-screenshots)
-18. [Roadmap](#18-roadmap)
-19. [Technical Challenges & Solutions](#19-technical-challenges--solutions)
-20. [Author](#20-author)
+17. [Troubleshooting](#17-troubleshooting)
+18. [Screenshots](#18-screenshots)
+19. [Roadmap](#19-roadmap)
+20. [Technical Challenges & Solutions](#20-technical-challenges--solutions)
+21. [Contributing](#21-contributing)
+22. [License](#22-license)
+23. [Author](#23-author)
 
 ---
 
 ## 1. Overview
 
-**Memento** lets users group reference files into dedicated **Knowledge Spaces** and query them through chat sessions that return answers with **source citations**.
+**Memento** lets users group reference documents into dedicated **Knowledge Spaces** and query them through chat sessions that return answers with **source citations**.
 
-- **Frontend:** React + TypeScript + Vite single-page app (`frontend/`).
-- **Backend:** Spring Boot application (`backend/`, root package `com.recall`) with JWT security, Spring Data JPA, asynchronous document ingestion, and Spring AI.
-- **Deployment:** Dockerfiles for both apps, an Nginx config for the frontend, and a root `docker-compose.yml`.
+| Part | Description |
+| :--- | :--- |
+| **Frontend** (`frontend/`) | React + TypeScript + Vite single-page app: auth pages, a space dashboard, and a space workspace with document management and chat. |
+| **Backend** (`backend/`) | Spring Boot app (root package `com.recall`) organized by feature domain, with JWT security, Spring Data JPA, `@Async` ingestion, and Spring AI. |
+| **Deployment** | Dockerfiles for both apps, an Nginx config for the frontend, and a root `docker-compose.yml`. |
 
 ## 2. Problem Statement
 
-Reference documents, notes, and conversations are often scattered across different tools. That makes it hard to find an answer quickly or to check which source supports it.
+Project notes, specifications, and study materials are often scattered across files and ad-hoc chat threads. It is hard to find an exact answer and just as hard to tell which source supports it.
 
 Memento addresses this by:
 
 - Scoping documents and chats inside isolated **knowledge spaces**.
 - Ingesting uploads **asynchronously**, so large files don't block requests.
-- Showing **citations** next to each answer so users can verify it.
+- Showing **citations** next to answers so they can be verified.
 
 ## 3. Key Features
 
 | Area | What it does | Main components |
 | :--- | :--- | :--- |
-| **Authentication** | Registration, login, JWT validation, client auth state | `AuthPage`, `LoginPage`, `SignupPage`, `authStore.ts`, `AuthController`, `AuthService`, `JwtService`, `JwtAuthenticationFilter` |
-| **Knowledge Spaces** | Create and list user-owned spaces | `DashboardPage`, `SpaceCard`, `CreateSpaceModal`, `KnowledgeSpaceController/Service/Repository` |
-| **Document Ingestion** | Upload files, ingest asynchronously, track status | `DocumentUploader`, `DocumentList`, `DocumentStatusBadge`, `DocumentController/Service`, `DocumentIngestionPipeline`, `DocumentStatusUpdater`, `AsyncConfig` |
-| **RAG Chat & Citations** | Ask questions in a space and get cited answers | `ChatWindow`, `ChatInput`, `MessageBubble`, `CitationCard`, `ChatController/Service`, `ChatMessageWriter`, `SpringAiConfig` |
+| **Authentication** | Registration, login, JWT validation on requests, client auth state | `AuthPage`, `LoginPage`, `SignupPage`, `authStore.ts`, `AuthController`, `AuthService`, `JwtService`, `JwtAuthenticationFilter` |
+| **Knowledge Spaces** | Create and browse user-owned spaces | `DashboardPage`, `SpaceCard`, `CreateSpaceModal`, `KnowledgeSpaceController` / `Service` / `Repository` |
+| **Document Ingestion** | Upload files, ingest in the background, track status | `DocumentUploader`, `DocumentList`, `DocumentStatusBadge`, `DocumentController` / `Service`, `DocumentIngestionPipeline`, `DocumentStatusUpdater`, `AsyncConfig` |
+| **RAG Chat & Citations** | Ask questions in a space and get cited answers | `ChatWindow`, `ChatInput`, `MessageBubble`, `CitationCard`, `ChatController` / `Service`, `ChatMessageWriter`, `SpringAiConfig` |
 | **Error Handling** | Consistent API error responses | `GlobalExceptionHandler`, `ApiException`, `NotFoundException`, `ConflictException` |
-| **Config & Deployment** | Spring profiles, CORS/web config, Docker | `application*.yml`, `WebConfig`, `docker-compose.yml` |
+| **Config & Deployment** | Spring profiles, web/CORS config, Docker | `application*.yml`, `WebConfig`, `docker-compose.yml` |
 
 ## 4. Tech Stack
 
 | Layer | Technologies |
 | :--- | :--- |
 | **Backend** | Java, Spring Boot, Spring Security (JWT), Spring Data JPA, Spring `@Async`, Spring AI, Maven |
-| **Frontend** | React, TypeScript, Vite, component primitives (`components.json`), Sonner toasts |
-| **Data** | Relational database via JPA, plus a vector store via Spring AI (see `application*.yml` for the exact providers) |
+| **Frontend** | React, TypeScript, Vite, `components.json`-based UI primitives, Sonner toasts |
+| **Data & AI** | Relational database through JPA, plus vector storage and LLM/embedding providers configured through Spring AI (see `application*.yml`) |
 | **DevOps** | Docker, Docker Compose, Nginx |
 
 ## 5. System Architecture
@@ -99,20 +116,22 @@ flowchart LR
         Sec["SecurityConfig + JwtAuthenticationFilter"]
         Ctrl["Controllers: Auth, KnowledgeSpace, Document, Chat"]
         Svc["Services"]
-        Async["DocumentIngestionPipeline, DocumentStatusUpdater, ChatMessageWriter"]
+        Async["DocumentIngestionPipeline<br/>DocumentStatusUpdater<br/>ChatMessageWriter"]
         Repo["Spring Data JPA Repositories"]
     end
 
     subgraph Storage["Persistence & AI"]
         DB[("Database + Vector Store")]
-        AI["LLM & Embedding Provider (Spring AI)"]
+        AI["LLM & Embedding Provider<br/>(Spring AI)"]
     end
 
     User <--> Pages
     Pages <--> UI
     UI <--> Client
     Client <-->|"HTTP/JSON + Bearer JWT"| Sec
-    Sec --> Ctrl --> Svc --> Repo
+    Sec --> Ctrl
+    Ctrl --> Svc
+    Svc --> Repo
     Svc -.->|"@Async"| Async
     Async --> Repo
     Repo <--> DB
@@ -125,12 +144,15 @@ flowchart LR
 ```text
 Memento-main/
 ├── .env.example
+├── .gitignore
+├── README.md
 ├── docker-compose.yml
 ├── docs/
 │   └── screenshots/
 ├── backend/
-│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── .env.example
+│   ├── Dockerfile
 │   ├── pom.xml
 │   └── src/
 │       ├── main/
@@ -153,15 +175,19 @@ Memento-main/
 │           ├── auth/
 │           └── chat/
 └── frontend/
+    ├── .dockerignore
     ├── Dockerfile
-    ├── nginx.conf
     ├── components.json
     ├── index.html
+    ├── nginx.conf
     ├── package.json
+    ├── package-lock.json
+    ├── tsconfig*.json
     ├── vite.config.ts
     └── src/
         ├── App.tsx
         ├── main.tsx
+        ├── index.css
         ├── types.ts
         ├── api/
         ├── store/
@@ -175,7 +201,22 @@ Memento-main/
             └── ui/
 ```
 
-## 7. Frontend
+## 7. Backend
+
+The backend (`backend/src/main/java/com/recall`) is a modular monolith organized by business domain.
+
+| Package | Responsibility |
+| :--- | :--- |
+| `auth` | `AuthController`, `AuthService`, `JwtService`, `JwtAuthenticationFilter` |
+| `user` | `User` entity, `UserRepository`, `CurrentUserService` (resolves the authenticated user) |
+| `knowledgespace` | `KnowledgeSpace` entity, controller, service, repository |
+| `document` | `Document` entity, controller, service, repository |
+| `document.ingestion` | `DocumentIngestionPipeline` (async processing), `DocumentStatusUpdater` |
+| `chat` | `ChatSession` / `ChatMessage` entities, `ChatController`, `ChatService`, `ChatMessageWriter` |
+| `common.exception` | `GlobalExceptionHandler`, `ApiException`, `NotFoundException`, `ConflictException` |
+| `config` | `SecurityConfig`, `AsyncConfig`, `SpringAiConfig`, `WebConfig` |
+
+## 8. Frontend
 
 | Area | Contents |
 | :--- | :--- |
@@ -184,26 +225,13 @@ Memento-main/
 | **Spaces** | `SpaceCard`, `CreateSpaceModal` |
 | **Documents** | `DocumentUploader`, `DocumentList`, `DocumentStatusBadge` |
 | **Chat** | `ChatWindow`, `ChatInput`, `MessageBubble`, `CitationCard` |
-| **Common / UI** | `EmptyState`, `Spinner`, plus primitives (`button`, `card`, `dialog`, `dropdown-menu`, `input`, `textarea`, `tooltip`, `sonner`, …) |
+| **Common / UI** | `EmptyState`, `Spinner`, and primitives: `avatar`, `button`, `card`, `dialog`, `dropdown-menu`, `input`, `label`, `scroll-area`, `separator`, `skeleton`, `sonner`, `textarea`, `tooltip` |
 | **State** | `store/authStore.ts` holds client auth state |
-| **API layer** | `api/client.ts` (HTTP wrapper) used by `auth.ts`, `spaces.ts`, `documents.ts`, `chat.ts` |
-
-## 8. Backend
-
-| Package | Responsibility |
-| :--- | :--- |
-| `auth` | `AuthController`, `AuthService`, `JwtService`, `JwtAuthenticationFilter` |
-| `user` | `User` entity, `UserRepository`, `CurrentUserService` |
-| `knowledgespace` | `KnowledgeSpace` entity, controller, service, repository |
-| `document` | `Document` entity, controller, service, repository |
-| `document.ingestion` | `DocumentIngestionPipeline` (async), `DocumentStatusUpdater` |
-| `chat` | `ChatSession` and `ChatMessage` entities, `ChatController`, `ChatService`, `ChatMessageWriter` |
-| `common.exception` | `GlobalExceptionHandler`, `ApiException`, `NotFoundException`, `ConflictException` |
-| `config` | `SecurityConfig`, `AsyncConfig`, `SpringAiConfig`, `WebConfig` |
+| **API layer** | `api/client.ts` is the shared HTTP client used by `auth.ts`, `spaces.ts`, `documents.ts`, and `chat.ts` (`chat.test.ts` covers chat) |
 
 ## 9. Data Model
 
-> Conceptual relationships. See the JPA entities in `backend/src/main/java/com/recall/` for exact fields and types.
+Conceptual relationships between the main entities. For exact fields and types, see the JPA entities under `backend/src/main/java/com/recall/`.
 
 ```mermaid
 erDiagram
@@ -215,39 +243,75 @@ erDiagram
     DOCUMENT ||--o{ VECTOR_CHUNK : "chunked into"
 ```
 
-- **User:** account data and credentials.
-- **KnowledgeSpace:** a user-owned container for documents and chats.
-- **Document:** uploaded file metadata and ingestion status.
-- **ChatSession / ChatMessage:** conversation threads and their messages, including citation data.
-- **Vector chunks:** embeddings used for similarity search, managed through Spring AI.
+| Entity | Purpose |
+| :--- | :--- |
+| `User` | Application account and credentials |
+| `KnowledgeSpace` | A user-owned container for documents and chats |
+| `Document` | Uploaded file metadata and ingestion status |
+| `ChatSession` | A conversation thread within a space |
+| `ChatMessage` | Individual user/assistant messages, including citation data |
+| Vector chunks | Embedded document chunks used for similarity search, managed through Spring AI |
 
 ## 10. API Overview
 
 | Controller | Frontend client | Responsibility |
 | :--- | :--- | :--- |
-| `AuthController` | `src/api/auth.ts` | Register, login, JWT issuance |
-| `KnowledgeSpaceController` | `src/api/spaces.ts` | Create and list knowledge spaces |
-| `DocumentController` | `src/api/documents.ts` | Upload documents, list them, track ingestion status |
+| `AuthController` | `src/api/auth.ts` | Register, log in, issue JWTs |
+| `KnowledgeSpaceController` | `src/api/spaces.ts` | Create and list the current user's spaces |
+| `DocumentController` | `src/api/documents.ts` | Upload documents, list them, check ingestion status |
 | `ChatController` | `src/api/chat.ts` | Manage chat sessions and messages, submit RAG prompts |
 
-> `TODO:` Add the exact routes, request bodies, and response examples from the controllers. Consider adding OpenAPI/Swagger for generated docs.
+Authenticated requests send the token as a header:
 
-Authenticated requests send the JWT as `Authorization: Bearer <token>`.
+```http
+Authorization: Bearer <jwt>
+```
 
-## 11. Authentication & Authorization
+<!-- TODO: add the exact routes, request bodies, and example responses from the controllers, or generate OpenAPI/Swagger docs. -->
 
-- `JwtAuthenticationFilter` extracts and validates the token via `JwtService`, then populates the security context.
-- `SecurityConfig` defines which routes are public and which are protected.
-- `CurrentUserService` resolves the authenticated user, so services scope spaces, documents, and chats to their owner.
-- On the client, `authStore.ts` keeps auth state and `api/client.ts` attaches credentials to requests.
-- `GlobalExceptionHandler` converts `ApiException`, `NotFoundException`, and `ConflictException` into structured error responses.
+## 11. Authentication & Security
+
+- **Token filtering:** `JwtAuthenticationFilter` validates the JWT through `JwtService` and sets the authenticated user for the request. `SecurityConfig` defines which routes are public.
+- **Ownership scoping:** `CurrentUserService` resolves the current user so that `KnowledgeSpaceService`, `DocumentService`, and `ChatService` operate only on that user's data.
+- **Client state:** `authStore.ts` keeps auth state and `api/client.ts` attaches credentials to requests.
+- **Error handling:** `GlobalExceptionHandler` maps `ApiException`, `NotFoundException`, and `ConflictException` to structured error responses.
 
 ## 12. Application Workflow
 
-1. **Sign in:** `AuthPage` → `api/auth.ts` → `AuthController` → `AuthService` + `JwtService`; `authStore` is updated.
-2. **Create a space:** `CreateSpaceModal` → `api/spaces.ts` → `KnowledgeSpaceController` → `KnowledgeSpaceService`.
-3. **Upload a document:** `DocumentUploader` → `api/documents.ts` → `DocumentController` → `DocumentService`. The `Document` record is saved, then `DocumentIngestionPipeline` runs asynchronously and `DocumentStatusUpdater` reports progress to `DocumentList` / `DocumentStatusBadge`.
-4. **Chat with citations:** `ChatInput` → `api/chat.ts` → `ChatController` → `ChatService`. Relevant chunks are retrieved, the model generates an answer, `ChatMessageWriter` persists it, and `MessageBubble` + `CitationCard` render it.
+1. **Authenticate:** `AuthPage` → `api/auth.ts` → `AuthController` → `AuthService` + `JwtService`. `authStore` is updated.
+2. **Create a space:** `CreateSpaceModal` → `api/spaces.ts` → `KnowledgeSpaceController` → `KnowledgeSpaceService`. The space appears as a `SpaceCard`.
+3. **Upload and ingest:** `DocumentUploader` → `api/documents.ts` → `DocumentController` → `DocumentService`. The `Document` record is saved, then `DocumentIngestionPipeline` runs asynchronously and `DocumentStatusUpdater` updates the status shown in `DocumentList` and `DocumentStatusBadge`.
+4. **Chat with citations:** `ChatInput` → `api/chat.ts` → `ChatController` → `ChatService`. Relevant context is retrieved, the model answers through Spring AI, `ChatMessageWriter` saves the messages, and `MessageBubble` + `CitationCard` render the result.
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant FE as Frontend
+    participant API as Spring Boot API
+    participant ING as Ingestion Pipeline (@Async)
+    participant AI as LLM / Embeddings
+    participant DB as DB + Vector Store
+
+    U->>FE: Upload document
+    FE->>API: POST document (Bearer JWT)
+    API->>DB: Save Document (pending)
+    API-->>FE: Accepted
+    API-)ING: Start async ingestion
+    ING->>AI: Embed chunks
+    ING->>DB: Store chunks, update status
+    FE->>API: Poll status
+    API-->>FE: Ready
+
+    U->>FE: Ask question
+    FE->>API: Send message
+    API->>DB: Retrieve relevant chunks
+    API->>AI: Generate answer with context
+    API->>DB: Persist messages + citations
+    API-->>FE: Answer + citations
+    FE-->>U: MessageBubble + CitationCard
+```
+
+> The diagram shows the intended flow. The exact HTTP methods and the way the frontend refreshes status (polling or otherwise) are in `src/api/*.ts` and the controllers.
 
 ## 13. Getting Started
 
@@ -255,30 +319,32 @@ Authenticated requests send the JWT as `Authorization: Bearer <token>`.
 
 - Java JDK (version per `backend/pom.xml`) and Maven
 - Node.js and npm
-- A relational database and a vector store (as configured in `application*.yml`)
-- Credentials for your LLM/embedding provider
+- A relational database and vector store, as configured in `application*.yml`
+- API credentials for your LLM/embedding provider
 - Docker and Docker Compose (optional)
 
-### Setup
+### Quick Start
 
 ```bash
+# 1. Clone
 git clone <your-repository-url>
 cd Memento-main
 
-# Environment files
+# 2. Create environment files
 cp .env.example .env
 cp backend/.env.example backend/.env
+#    then edit both files (see Configuration)
 
-# Frontend dependencies
+# 3. Install frontend dependencies
 cd frontend && npm install && cd ..
 
-# Backend build
+# 4. Build the backend
 cd backend && mvn clean package -DskipTests && cd ..
 ```
 
-## 14. Environment Variables
+## 14. Configuration
 
-Templates live in `.env.example` and `backend/.env.example`. Spring profiles are defined in `backend/src/main/resources/`:
+Templates are in `.env.example` and `backend/.env.example`. Spring profiles live in `backend/src/main/resources/`:
 
 | File | Purpose |
 | :--- | :--- |
@@ -287,16 +353,18 @@ Templates live in `.env.example` and `backend/.env.example`. Spring profiles are
 | `application-docker.yml` | Docker Compose |
 | `application-prod.yml` | Production |
 
-Configure at minimum:
+At minimum, configure:
 
 - Database connection
-- AI provider key and endpoint
+- AI provider API key and endpoint
 - JWT secret and expiration
 - Active Spring profile (`dev`, `docker`, or `prod`)
 
-> ⚠️ Never commit real API keys, database passwords, or JWT secrets.
+<!-- TODO: replace this list with a table of the exact variable names from .env.example -->
 
-## 15. Running the Application
+> ⚠️ **Never commit real API keys, database passwords, or JWT secrets.** Keep `.env` files out of version control.
+
+## 15. Running the Project
 
 **Locally**
 
@@ -326,36 +394,75 @@ cd backend && mvn test
 cd frontend && npm test
 ```
 
-## 17. Screenshots
+## 17. Troubleshooting
 
-> Save images in `docs/screenshots/` and update the paths below.
+| Symptom | Things to check |
+| :--- | :--- |
+| Backend fails on startup | Database is reachable, the required env vars are set, and the right Spring profile is active |
+| `401 Unauthorized` from the API | Token is missing or expired, and the JWT secret matches the one that issued it |
+| CORS errors in the browser | Allowed origins in `WebConfig` / `application*.yml` match the frontend URL |
+| Document stays in a pending/processing state | Check backend logs for ingestion errors, and confirm the AI/embedding credentials are valid |
+| Chat answers have no citations | Confirm the document finished ingesting before asking |
+| Docker build or run fails | Confirm `.env` files exist and that you used `docker compose up --build` from the repo root |
 
-| Login / Sign up | Dashboard |
-| :---: | :---: |
-| ![Auth](./docs/screenshots/screenshot-1.png) | ![Dashboard](./docs/screenshots/screenshot-2.png) |
+## 18. Screenshots
 
-| Space & Documents | Chat with Citations |
-| :---: | :---: |
-| ![Space](./docs/screenshots/screenshot-3.png) | ![Chat](./docs/screenshots/screenshot-4.png) |
+> Save your images in `docs/screenshots/` using the file names below, or change the paths.
 
-## 18. Roadmap
+<p align="center">
+  <img src="./docs/screenshots/screenshot-1.png" alt="Login and sign-up screen" width="85%" />
+  <br /><em>Figure 1: TODO caption</em>
+</p>
+
+<p align="center">
+  <img src="./docs/screenshots/screenshot-2.png" alt="Knowledge space dashboard" width="85%" />
+  <br /><em>Figure 2: TODO caption</em>
+</p>
+
+<p align="center">
+  <img src="./docs/screenshots/screenshot-3.png" alt="Space workspace with document list" width="85%" />
+  <br /><em>Figure 3: TODO caption</em>
+</p>
+
+<p align="center">
+  <img src="./docs/screenshots/screenshot-4.png" alt="Chat interface" width="85%" />
+  <br /><em>Figure 4: TODO caption</em>
+</p>
+
+<p align="center">
+  <img src="./docs/screenshots/screenshot-5.png" alt="Chat answer with citation cards" width="85%" />
+  <br /><em>Figure 5: TODO caption</em>
+</p>
+
+## 19. Roadmap
 
 - [ ] Flyway/Liquibase migrations for relational tables and vector indexes
-- [ ] Retry and dead-letter handling for failed ingestion
-- [ ] Broader integration and end-to-end tests
+- [ ] Durable retry and dead-letter handling for failed ingestion
+- [ ] Broader integration and end-to-end tests (security, space isolation, UI flows)
 - [ ] Streaming chat responses
 - [ ] Metrics, health checks, and structured logging
 - [ ] OpenAPI/Swagger documentation
 
-## 19. Technical Challenges & Solutions
+## 20. Technical Challenges & Solutions
 
 | Challenge | Approach |
 | :--- | :--- |
-| **Non-blocking ingestion** | Parsing and embedding run in `DocumentIngestionPipeline` under `AsyncConfig`; `DocumentStatusUpdater` tracks state so uploads return quickly. |
-| **Per-user data isolation** | JWT validation plus `CurrentUserService` and owner-scoped service/repository access across spaces, documents, and chats. |
-| **Citation-backed answers** | Retrieval, generation (`SpringAiConfig`), persistence (`ChatMessageWriter`), and rendering (`CitationCard`) are coordinated so each answer links back to its sources. |
+| **Non-blocking ingestion**: parsing and embedding can outlast a normal HTTP request | `DocumentIngestionPipeline` runs under `AsyncConfig`, and `DocumentStatusUpdater` records progress so uploads return quickly |
+| **Per-user data isolation** | JWT validation (`JwtAuthenticationFilter` + `JwtService`) combined with `CurrentUserService` and owner-scoped service/repository access |
+| **Grounded, cited answers** | Retrieval, generation (`SpringAiConfig`), persistence (`ChatMessageWriter`), and rendering (`CitationCard`) are coordinated so answers link back to their sources |
 
-## 20. Author
+## 21. Contributing
+
+1. Fork the repository and create a branch: `git checkout -b feature/your-feature`
+2. Make your changes and run the backend and frontend tests
+3. Commit with a clear message and open a pull request describing the change
+
+## 22. License
+
+<!-- TODO: add a LICENSE file (e.g. MIT) and update this line -->
+Distributed under the license in the [`LICENSE`](./LICENSE) file.
+
+## 23. Author
 
 **Your Name**
 GitHub: [@your-username](https://github.com/your-username) · LinkedIn: [your-profile](https://linkedin.com/in/your-profile) · Portfolio: [your-site](https://your-site.com)
@@ -363,5 +470,7 @@ GitHub: [@your-username](https://github.com/your-username) · LinkedIn: [your-pr
 ---
 
 <div align="center">
+
 If you find this project useful, consider giving it a ⭐
+
 </div>
