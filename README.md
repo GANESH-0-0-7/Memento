@@ -24,8 +24,8 @@ Organize documents into isolated knowledge spaces, then chat with them and get a
 
 - 🔐 **JWT authentication** with per-user data ownership
 - 🗂️ **Knowledge spaces** that isolate documents and chats
-- ⚡ **Asynchronous ingestion**, so uploads never block the UI
-- 💬 **RAG chat** with **citation cards** for every answer
+- ⚡ **Asynchronous ingestion**, so uploads don't block requests
+- 💬 **RAG chat** with **citation cards** for answers
 - 🐳 **Docker-ready**, with Dockerfiles for both apps and a Compose file
 
 ---
@@ -70,7 +70,7 @@ Organize documents into isolated knowledge spaces, then chat with them and get a
 
 ## 2. Problem Statement
 
-Project notes, specifications, and study materials are often scattered across files and ad-hoc chat threads. It is hard to find an exact answer and just as hard to tell which source supports it.
+Project notes, specifications, and study materials are often scattered across files and ad-hoc chat threads. It is hard to find an exact answer, and just as hard to tell which source supports it.
 
 Memento addresses this by:
 
@@ -148,7 +148,13 @@ Memento-main/
 ├── README.md
 ├── docker-compose.yml
 ├── docs/
-│   └── screenshots/
+│   ├── images/
+│   │   ├── reposnes_from_model.png
+│   │   └── worng_email.png
+│   ├── Create_space.png
+│   ├── created_space.png
+│   ├── login_page.png
+│   └── uplod_pdf.png
 ├── backend/
 │   ├── .dockerignore
 │   ├── .env.example
@@ -288,18 +294,18 @@ sequenceDiagram
     actor U as User
     participant FE as Frontend
     participant API as Spring Boot API
-    participant ING as Ingestion Pipeline (@Async)
+    participant ING as Ingestion Pipeline
     participant AI as LLM / Embeddings
     participant DB as DB + Vector Store
 
     U->>FE: Upload document
-    FE->>API: POST document (Bearer JWT)
+    FE->>API: Upload request (Bearer JWT)
     API->>DB: Save Document (pending)
     API-->>FE: Accepted
     API-)ING: Start async ingestion
     ING->>AI: Embed chunks
     ING->>DB: Store chunks, update status
-    FE->>API: Poll status
+    FE->>API: Check document status
     API-->>FE: Ready
 
     U->>FE: Ask question
@@ -311,7 +317,7 @@ sequenceDiagram
     FE-->>U: MessageBubble + CitationCard
 ```
 
-> The diagram shows the intended flow. The exact HTTP methods and the way the frontend refreshes status (polling or otherwise) are in `src/api/*.ts` and the controllers.
+> The diagram shows the intended flow. Exact HTTP methods and how the frontend refreshes document status are defined in `src/api/*.ts` and the controllers.
 
 ## 13. Getting Started
 
@@ -403,36 +409,44 @@ cd frontend && npm test
 | CORS errors in the browser | Allowed origins in `WebConfig` / `application*.yml` match the frontend URL |
 | Document stays in a pending/processing state | Check backend logs for ingestion errors, and confirm the AI/embedding credentials are valid |
 | Chat answers have no citations | Confirm the document finished ingesting before asking |
-| Docker build or run fails | Confirm `.env` files exist and that you used `docker compose up --build` from the repo root |
+| Docker build or run fails | Confirm `.env` files exist and that you ran `docker compose up --build` from the repo root |
 
 ## 18. Screenshots
 
-> Save your images in `docs/screenshots/` using the file names below, or change the paths.
+A walkthrough of the main user flow.
 
-<p align="center">
-  <img src="./docs/screenshots/screenshot-1.png" alt="Login and sign-up screen" width="85%" />
-  <br /><em>Figure 1: TODO caption</em>
-</p>
-
-<p align="center">
-  <img src="./docs/screenshots/screenshot-2.png" alt="Knowledge space dashboard" width="85%" />
-  <br /><em>Figure 2: TODO caption</em>
-</p>
-
-<p align="center">
-  <img src="./docs/screenshots/screenshot-3.png" alt="Space workspace with document list" width="85%" />
-  <br /><em>Figure 3: TODO caption</em>
-</p>
-
-<p align="center">
-  <img src="./docs/screenshots/screenshot-4.png" alt="Chat interface" width="85%" />
-  <br /><em>Figure 4: TODO caption</em>
-</p>
-
-<p align="center">
-  <img src="./docs/screenshots/screenshot-5.png" alt="Chat answer with citation cards" width="85%" />
-  <br /><em>Figure 5: TODO caption</em>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/login_page.png" alt="Login page" width="100%" />
+      <br /><em>1. Login page</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/images/worng_email.png" alt="Error shown for a wrong email" width="100%" />
+      <br /><em>2. Error feedback for an incorrect email</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/Create_space.png" alt="Create knowledge space dialog" width="100%" />
+      <br /><em>3. Creating a knowledge space</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/created_space.png" alt="Dashboard with a created knowledge space" width="100%" />
+      <br /><em>4. Dashboard after the space is created</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/uplod_pdf.png" alt="Uploading a PDF document" width="100%" />
+      <br /><em>5. Uploading a PDF into a space</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/images/reposnes_from_model.png" alt="Chat response from the model" width="100%" />
+      <br /><em>6. Chat answer generated from the uploaded document</em>
+    </td>
+  </tr>
+</table>
 
 ## 19. Roadmap
 
@@ -459,8 +473,8 @@ cd frontend && npm test
 
 ## 22. License
 
-<!-- TODO: add a LICENSE file (e.g. MIT) and update this line -->
-Distributed under the license in the [`LICENSE`](./LICENSE) file.
+<!-- TODO: add a LICENSE file (e.g. MIT), then change this line to link to it -->
+No license has been specified yet.
 
 ## 23. Author
 
